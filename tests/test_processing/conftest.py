@@ -5,16 +5,14 @@ import pytest
 
 class DummySentenceTransformer:
     def encode(self, text, **kwargs):
-        if isinstance(text,list):
-            if all(isinstance(item,str) for item in text):
-                return np.ones(len(text))
+        if isinstance(text,list) and all(isinstance(item,str) for item in text):
+            return np.ones(len(text))
         raise TypeError("Text has to be a list")
 
 class WrongDummySentenceTransformer:
     def encode(self, text, **kwargs):
-        if isinstance(text,list):
-            if all(isinstance(item,str) for item in text):
-                return np.ones(shape=2)
+        if isinstance(text,list) and all(isinstance(item,str) for item in text):
+            return np.ones(shape=2)
         raise TypeError("Text has to be a list")
 
 @pytest.fixture
