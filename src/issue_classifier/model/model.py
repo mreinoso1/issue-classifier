@@ -48,7 +48,8 @@ def training_model(
         "best_loss": 0.0,
         "learning_rate": 0.0,
         "f1_score": 0.0,
-        "loss_epoch_mean": []
+        "loss_epoch_mean": [],
+        "loss_hist_valid": []
     }
     best_loss_f1 = 0.0
 
@@ -94,6 +95,7 @@ def training_model(
     stats["learning_rate"] = lr
     stats["f1_score"] = best_loss_f1
     stats["loss_epoch_mean"] = loss_hist_train_mean
+    stats["loss_hist_valid"] = loss_hist_valid
     return stats, model
 
 def load_data(

@@ -61,17 +61,13 @@ ind_best_f1 = np.argmax(f1_scores)
 
 #--Training best model with dropout--
 dropouts = [0.3,0.5]
-models_dropout = []
 best_unit = hidden_units[ind_best_f1]
-print(f"Best units: {ind_best_f1} \nF1 score: {f1_scores[ind_best_f1]}")
-for p in dropouts:
-    models_dropout.append(IssueClassifier(input_size,best_unit,num_classes,p))
-
+print(f"Best units: {best_unit} \nF1 score: {f1_scores[ind_best_f1]}")
 f1_scores_best_drop = []
 name_model = "drop_model"
 
 for p in dropouts:
-    record = run(name_model,unit,p,lr=1e-3,seed=12)
+    record = run(name_model,best_unit,p,lr=1e-3,seed=12)
     f1_scores_best_drop.append(record["f1_score"])
     
 
@@ -88,7 +84,7 @@ best_p = dropouts[best_droput_index]
 f1_scores_best_lr = []
 name_model = "lr_model"
 for lr in learning_rates:
-    record = run(name_model,unit,p,lr=lr,seed=12)
+    record = run(name_model,best_unit,best_p,lr=lr,seed=12)
     f1_scores_best_lr.append(record["f1_score"])
 
 learning_rates.append(1e-3)
@@ -103,10 +99,11 @@ i = 0
 f1_lr_aux = []
 
 j = 0
+name_model = "seed_model"
 for lr in top_two_lr:
     f1_lr_seed = []
     for seed in seeds:
-        record = run(name_model,unit,p,lr=lr,seed=seed)
+        record = run(name_model,best_unit,best_p,lr=lr,seed=seed)
         f1_lr_seed.append(record["f1_score"])
     f1_lr_aux.append(f1_lr_seed)
 
