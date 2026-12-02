@@ -8,13 +8,14 @@ from torch.utils.data import DataLoader, TensorDataset
 
 
 class IssueClassifier(nn.Module):
-    def __init__(self,input_size:int,hidden_units:list[int],num_classes:int):
+    def __init__(self,input_size:int,hidden_units:list[int],num_classes:int,dropout:float = 0.0):
         super().__init__()
         all_layers:list[nn.Module]=[]
         for hidden_unit in hidden_units:
             layer = nn.Linear(input_size,hidden_unit)
             all_layers.append(layer)
             all_layers.append(nn.ReLU())
+            all_layers.append(nn.Dropout(p=dropout))
             input_size = hidden_unit
         
         all_layers.append(nn.Linear(hidden_units[-1],num_classes))
