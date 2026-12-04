@@ -3,7 +3,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from model import (
+
+from src.issue_classifier.model.model import (
     IssueClassifier,
     load_data,
     training_model,

@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score
@@ -46,11 +47,37 @@ score_per_class = f1_score(y_val,pred,average=None,zero_division = 0)
 print(f"F1 Macro: {score_macro}")
 print(f"F1 per Class: {score_per_class}")
 
+
+#Prediction of most frequent class for each repo
+path_parquet = data / "train_full.parquet"
+df_train = pd.read_parquet(path_parquet)
+path_parquet_val = data / "val_full.parquet"
+df_val = pd.read_parquet(path_parquet_val)
+names_repo = ["supabase","scikit","transformers","fastapi"]
+y_pred = np.empty_like(y_val)
+for repo in names_repo:
+    aux = df_train[df_train["repo"] == repo]
+    X_repo = aux["text"]
+    mask_train = (df_train["repo"] == repo).to_numpy()
+    dummy_repo = DummyClassifier(strategy="most_frequent")
+    y_train_repo = y_train[mask_train]
+    dummy_repo.fit(X_repo,y_train_repo)
+
+    aux = df_val[df_val["repo"] == repo]
+    X_val_repo = aux["text"]
+    mask_val = (df_val["repo"] == repo).to_numpy()
+    y_pred[mask_val] = dummy_repo.predict(X_val_repo)
+
+f1_dummy_repo = f1_score(y_val,y_pred,average="macro",zero_division=0)
+print(f"F1 score taken into account most common class of each repo: {f1_dummy_repo}")
+
+#Saving baselines stats
 baselines = {
     "f1_score_dummyclassifier": f1_score_dummy_clf,
     "f1_LR_macro": score_macro,
     "f1_LR_per_class": score_per_class.tolist(),
-    "best_C": best_C
+    "best_C": best_C,
+    "f1_dummy_repo": f1_dummy_repo
 }
 direc = root / "data" / "results" 
 direc.mkdir(parents=True,exist_ok=True)
