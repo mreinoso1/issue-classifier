@@ -29,17 +29,14 @@ path_best_f1 = ""
 h_unit = [64]
 p = 0.0
 lr = 1e-3
-loss_train_hist = None
-loss_valid_hist = None
 for metric in results:
     if metric["hidden_units"] == h_unit and metric["dropout"] == p and metric["lr"] == lr:
         aux_f1 = metric["f1_score"]
         if aux_f1 > max_f1:
             path_best_f1 = metric["path"]
-            loss_train_hist = metric["loss_epoch_mean"]
-            loss_valid_hist = metric["loss_hist_valid"]
+            max_f1 = aux_f1
 
-if path_best_f1 == "" and loss_train_hist is None and loss_valid_hist is None:
+if path_best_f1 == "":
     raise ValueError("There was no model with hidden units = [64], dropout = 0.0 and learning rate = 1e-3")
 
 #Load weights of best f1 model
@@ -62,6 +59,26 @@ disp.plot()
 plt.title("Confusion Matrix - IssueClassifier")
 plt.tight_layout()
 plt.savefig(figures_dir / "confusion_matrix_test.png")
+plt.show()
+
+# Train / validation loss of the best-F1 run (first record in results.json)
+best_run = results[0]
+loss_train_hist = best_run["loss_epoch_mean"]
+loss_valid_hist = best_run["loss_hist_valid"]
+plt.figure(figsize=(8, 5))
+epochs_train = range(1, len(loss_train_hist) + 1)
+epochs_val = range(1, len(loss_valid_hist) + 1)
+plt.plot(epochs_train, loss_train_hist, marker="o", markersize=3, linewidth=2, label="Train")
+plt.plot(epochs_val, loss_valid_hist, marker="o", markersize=3, linewidth=2, label="Validation")
+plt.title("Train and validation loss (best F1 model)")
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+n_epochs = max(len(loss_train_hist), len(loss_valid_hist))
+plt.xticks(range(1, n_epochs + 1))
+plt.legend()
+plt.grid(True, linestyle="--", alpha=0.3)
+plt.tight_layout()
+plt.savefig(figures_dir / "loss_curves.png")
 plt.show()
 
 #Save metrics:
