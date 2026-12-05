@@ -79,7 +79,7 @@ baselines = {
     "best_C": best_C,
     "f1_dummy_repo": f1_dummy_repo
 }
-direc = root / "data" / "results" 
+direc = root / "reports" / "metrics"
 direc.mkdir(parents=True,exist_ok=True)
 direc = direc / "baselines.json"
 with open(direc, "w", encoding="utf-8") as file:

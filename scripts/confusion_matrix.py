@@ -17,7 +17,9 @@ from issue_classifier.model.model import (
 )
 
 root = Path(__file__).resolve().parents[1]
-path_json = root / "data" / "results" / "results.json"
+path_json = root / "reports" / "metrics" / "results.json"
+figures_dir = root / "reports" / "figures"
+figures_dir.mkdir(parents=True, exist_ok=True)
 processed_path = root / "data" / "processed"
 #--Validation files loading
 path_val = processed_path / "val_emb.npy"
@@ -59,4 +61,5 @@ disp = ConfusionMatrixDisplay(confusion_matrix = cm, display_labels= names_feat)
 disp.plot()
 plt.title("Confusion Matrix - IssueClassifier")
 plt.tight_layout()
+plt.savefig(figures_dir / "confusion_matrix_val.png")
 plt.show()

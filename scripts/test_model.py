@@ -17,7 +17,9 @@ X_test = np.load(path_train)
 path_train = processed_path / "y_test.npy"
 y_test = np.load(path_train)
 
-path_json = root / "data" / "results" / "results.json"
+path_json = root / "reports" / "metrics" / "results.json"
+figures_dir = root / "reports" / "figures"
+figures_dir.mkdir(parents=True, exist_ok=True)
 with open(path_json, "r", encoding="utf-8") as file:
     results = json.load(file)
 
@@ -59,6 +61,7 @@ disp = ConfusionMatrixDisplay(confusion_matrix = cm, display_labels= names_feat)
 disp.plot()
 plt.title("Confusion Matrix - IssueClassifier")
 plt.tight_layout()
+plt.savefig(figures_dir / "confusion_matrix_test.png")
 plt.show()
 
 #Save metrics:
@@ -67,7 +70,7 @@ baselines = {
     "f1_score_macro": score,
     "f1_score_class": score_class.tolist(),
 }
-direc = root / "data" / "results" 
+direc = root / "reports" / "metrics"
 direc.mkdir(parents=True,exist_ok=True)
 direc = direc / "test_results.json"
 with open(direc, "w", encoding="utf-8") as file:

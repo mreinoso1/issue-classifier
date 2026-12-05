@@ -118,7 +118,7 @@ dict_seeds = {
     "f1_mean_of_seeds": f1_lr_mean.tolist(),
     "f1_std_of_seeds": f1_lr_std.tolist()
 }
-path_results = root / "data" / "results"
+path_results = root / "reports" / "metrics"
 path_results.mkdir(parents=True,exist_ok=True)
 aux = path_results / "results.json"
 with open(aux,"w",encoding="utf-8") as file:

@@ -8,6 +8,8 @@ from sklearn.decomposition import PCA
 #Loading files
 root = Path(__file__).resolve().parents[1]
 data = root / "data" / "processed"
+figures_dir = root / "reports" / "figures"
+figures_dir.mkdir(parents=True, exist_ok=True)
 path_train = data / "train_emb.npy"
 X_train = np.load(path_train)
 path_train = data / "y_train.npy"
@@ -29,12 +31,15 @@ plt.plot(x_comp,accumulation,marker="o",markersize=3,linewidth=2,color="#1f77b4"
 plt.title("Accumulative Variance of the first 50 components of PCA")
 plt.xlabel("N of components")
 plt.ylabel("Accumulative Variance (%)")
+plt.tight_layout()
+plt.savefig(figures_dir / "pca_variance.png")
 plt.show()
 
 #2D PCA plot
 colors = ["#1f77b4", "#d62728", "#2ca02c", "#ff7f0e"]
 names_feat = ["feature","bug","doc","question"]
 X_pca = pca.transform(X_train)
+plt.figure(figsize=(8, 5))
 for class_idx, (class_name, color) in enumerate(zip(names_feat, colors)):
     mask = (y_train == class_idx)
     plt.scatter(
@@ -60,17 +65,16 @@ for lh in leg.legend_handles:
 
 plt.grid(True, linestyle="--", alpha=0.3)
 plt.tight_layout()
-
+plt.savefig(figures_dir / "pca_classes.png")
 plt.show()
 
 #2D PCA of repos (plot)
 path_parquet = data / "train_full.parquet"
 df = pd.read_parquet(path_parquet)
-repos = df["repo"]
-print(repos)
 names_repo = ["supabase","scikit","transformers","fastapi"]
+plt.figure(figsize=(8, 5))
 for repo_name, color in zip(names_repo, colors):
-    mask = df["repo"] == repo_name()
+    mask = df["repo"] == repo_name
     
     plt.scatter(
         X_pca[mask, 0],  # PC1 (los mismos ejes de antes)
@@ -92,4 +96,5 @@ for lh in leg.legend_handles:
 
 plt.grid(True, linestyle="--", alpha=0.3)
 plt.tight_layout()
+plt.savefig(figures_dir / "pca_repos.png")
 plt.show()
